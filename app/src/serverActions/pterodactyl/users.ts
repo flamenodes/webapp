@@ -25,7 +25,7 @@ export const createPteroUser = createServerFn({ method: 'POST' })
         language: data.language,
         root_admin: data.rootAdmin,
       }
-      const res = await ptero.post('/applications/users', userData)
+      const res = await ptero.post('/application/users', userData)
       return {
         success: true,
         message: 'User created successfully.',
@@ -58,7 +58,7 @@ export const updatePteroUser = createServerFn({ method: 'POST' })
         password: data.password,
         root_admin: data.rootAdmin,
       }
-      const res = await ptero.patch(`/applications/users/${data.id}`, userData)
+      const res = await ptero.patch(`/application/users/${data.id}`, userData)
       return {
         success: true,
         message: 'User updated successfully.',

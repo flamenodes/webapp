@@ -9,12 +9,18 @@ export function getPteroUrl(): string | undefined {
   return url ? url.replace(/\/+$/, '') : undefined
 }
 
+export function getPanelSecret(): string | undefined {
+  const url = process.env.PTERO_SECRET
+  return url ? url.replace(/\/+$/, '') : undefined
+}
 export function isPteroConfigured(): boolean {
   return Boolean(getPteroUrl() && process.env.PTERO_SECRET)
 }
 
 /** Deep link to a server in the panel, or to the panel root. */
-export function getPanelServerUrl(identifier?: string | null): string | undefined {
+export function getPanelServerUrl(
+  identifier?: string | null,
+): string | undefined {
   const base = getPteroUrl()
   if (!base) return undefined
   return identifier ? `${base}/server/${identifier}` : base
@@ -22,11 +28,11 @@ export function getPanelServerUrl(identifier?: string | null): string | undefine
 
 function createClient(token: string | undefined): AxiosInstance {
   return axios.create({
-    baseURL: `${getPteroUrl() ?? ''}/api`,
+    baseURL: `${getPteroUrl() ?? 'https://gpanel.flamenodes.cloud'}/api`,
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${token ?? ''}`,
+      Authorization: `Bearer ${token ?? getPanelSecret()}`,
     },
   })
 }

@@ -1,5 +1,3 @@
-'use client'
-
 import { useState } from 'react'
 import { cn } from '#/lib/utils.ts'
 import { Button } from '#/components/ui/button.tsx'
@@ -11,7 +9,7 @@ import {
   FieldSeparator,
 } from '#/components/ui/field.tsx'
 import { Input } from '#/components/ui/input.tsx'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form-start'
 import z from 'zod'
 import { authClient } from '#/lib/auth-client'

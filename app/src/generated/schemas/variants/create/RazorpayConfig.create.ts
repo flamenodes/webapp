@@ -16,7 +16,12 @@ export const RazorpayConfigCreateSchema = z.object({
     updatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/, "Invalid ISO datetime"),
     createdAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/, "Invalid ISO datetime"),
     pteroNodeId: z.number().int().nullable(),
-    pteroNodeMode: z.string().nullable()
+    pteroNodeMode: z.string().nullable(),
+    activeGateway: z.string(),
+    cashfreeTestAppId: z.string().nullable(),
+    cashfreeTestSecret: z.string().nullable(),
+    cashfreeProdAppId: z.string().nullable(),
+    cashfreeProdSecret: z.string().nullable()
 }).strict();
 
 export type RazorpayConfigCreateType = z.infer<typeof RazorpayConfigCreateSchema>;

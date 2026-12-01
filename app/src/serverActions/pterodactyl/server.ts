@@ -34,7 +34,6 @@ export const createPteroServer = createServerFn({ method: 'POST' })
           name: data.name,
           user: data.user,
           egg: data.egg,
-          nest: data.nest,
           specs: {
             cpu: data.specs.cpu,
             memory: data.specs.memory,

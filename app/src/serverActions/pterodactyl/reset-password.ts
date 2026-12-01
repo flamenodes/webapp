@@ -21,7 +21,7 @@ export const resetPteroPassword = createServerFn({ method: 'POST' }).handler(asy
   const password = generatePassword()
 
   try {
-    const searchRes = await ptero.get('/application/users', { params: { filter: { email } } })
+    const searchRes = await ptero.get('/application/users', { params: { 'filter[email]': email } })
     const users = searchRes.data?.data ?? []
     const pteroUser = users.find((u: any) => u.attributes?.email === email)
 

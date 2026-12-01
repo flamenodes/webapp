@@ -9,7 +9,9 @@ export const pteroServerSchema = z.object({
   name: z.string(),
   user: z.number(),
   egg: z.number(),
-  nest: z.number(),
+  // Legacy only: Pterodactyl 2.0 removed nests. Kept optional so older product
+  // specs and queued jobs still validate, but it is never sent to the panel.
+  nest: z.number().optional(),
   specs: z.object({
     cpu: z.number(),
     memory: z.number(),
@@ -29,19 +31,22 @@ export const petroEggSchema = z.object({
 
 export type PteroEgg = z.infer<typeof petroEggSchema>
 
+/**
+ * Pterodactyl 2.0 serves eggs directly (`GET /application/eggs/{egg}`); the
+ * `/application/nests/{nest}/eggs/{egg}` path was removed. `nestId` is accepted
+ * for backwards compatibility with callers that still pass it, but is ignored.
+ */
 export const getPetroEggData = async ({
-  nestId,
   eggId,
 }: {
-  nestId: number
   eggId: number
+  nestId?: number
 }) => {
-  const res = await ptero.get(`/application/nests/${nestId}/eggs/${eggId}`, {
+  const res = await ptero.get(`/application/eggs/${eggId}`, {
     params: {
       include: 'variables',
     },
   })
-  console.log(res.data.attributes)
   return res.data.attributes
 }
 
@@ -50,7 +55,6 @@ export const pteroServerData = async (
   excludeAllocations?: number[],
 ) => {
   const eggData: PteroEgg = await getPetroEggData({
-    nestId: data.nest,
     eggId: data.egg,
   })
 
@@ -90,21 +94,23 @@ export const pteroServerData = async (
 
   console.log('🚀 Deploying server with specs:', { cpu, memory, disk, swap, database, allocations, backups })
 
+  // Pterodactyl 2.0 dropped `nest` from the create-server payload; the egg is
+  // enough to resolve the game/tag grouping.
   const serverData = {
     name: data.name,
     user: data.user,
     egg: data.egg,
-    nest: data.nest,
     docker_image: eggData.docker_image,
     startup: eggData.startup,
     environment: convertPetroEggVariablesToEnvironment(eggData),
+    // 2.0 expects `oom_disabled` at the top level, not inside `limits`.
+    oom_disabled: false,
     limits: {
       memory: memory,
       swap: swap,
       disk: disk,
       io: 500,
       cpu: cpu,
-      oom_disabled: false,
     },
     feature_limits: {
       databases: database,
@@ -156,10 +162,14 @@ export function extractPteroSpecsFromProduct(productSpecs: unknown) {
 }
 
 /**
- * Resolve the nest/egg (and extra environment variables) for a deployment from
- * the product specs, letting the configuration values the customer purchased
+ * Resolve the egg (and extra environment variables) for a deployment from the
+ * product specs, letting the configuration values the customer purchased
  * override them. Shared by the online-purchase and admin-deploy paths so both
  * behave identically.
+ *
+ * Pterodactyl 2.0 has no nests: the egg id alone identifies what to deploy.
+ * `nest` is still returned for legacy product specs / stored metadata, but it
+ * is not required and is never sent to the panel.
  */
 export async function resolvePteroEggConfig({
   productSpecs,
@@ -179,7 +189,8 @@ export async function resolvePteroEggConfig({
   const nestFromProduct = parseSpecValue(source.nest, 'nest')
 
   let egg = eggFromProduct ?? Number(override.egg ?? process.env.PTERO_DEFAULT_EGG ?? 1)
-  let nest = nestFromProduct ?? Number(override.nest ?? process.env.PTERO_DEFAULT_NEST ?? 1)
+  // Legacy: 0 means "no nest", which is valid on 2.0.
+  let nest = nestFromProduct ?? Number(override.nest ?? process.env.PTERO_DEFAULT_NEST ?? 0)
   let extraEnv: Record<string, string> = {
     ...((override.extraEnv as Record<string, string>) ?? {}),
   }
@@ -197,6 +208,7 @@ export async function resolvePteroEggConfig({
       const metadata = configValue.metadata as Record<string, any> | null
       if (!metadata) continue
       if (metadata.eggId) egg = Number(metadata.eggId)
+      // `tagSlug` is the 2.0 spelling; `nestId` is kept for older rows.
       if (metadata.nestId) nest = Number(metadata.nestId)
       if (metadata.envVars && typeof metadata.envVars === 'object') {
         extraEnv = { ...extraEnv, ...metadata.envVars }
@@ -204,12 +216,13 @@ export async function resolvePteroEggConfig({
     }
   }
 
-  if (!Number.isFinite(egg) || egg <= 0 || !Number.isFinite(nest) || nest <= 0) {
+  if (!Number.isFinite(egg) || egg <= 0) {
     throw new Error(
-      `Could not resolve a Pterodactyl egg/nest for this product (got egg=${egg}, nest=${nest}). ` +
-        `Set them in the product's Pterodactyl Resources, or configure PTERO_DEFAULT_EGG / PTERO_DEFAULT_NEST.`,
+      `Could not resolve a Pterodactyl egg for this product (got egg=${egg}). ` +
+        `Set it in the product's Pterodactyl Resources, or configure PTERO_DEFAULT_EGG.`,
     )
   }
+  if (!Number.isFinite(nest) || nest < 0) nest = 0
 
   return { egg, nest, extraEnv }
 }

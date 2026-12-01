@@ -433,7 +433,7 @@ function ValueForm({
     sortOrder: value?.sortOrder || 0,
     icon: meta?.icon || '',
     eggId: meta?.eggId ? String(meta.eggId) : '',
-    nestId: meta?.nestId ? String(meta.nestId) : '',
+    tagSlug: meta?.tagSlug ? String(meta.tagSlug) : '',
     envVars: meta?.envVars ? JSON.stringify(meta.envVars, null, 2) : '',
   })
 
@@ -448,7 +448,7 @@ function ValueForm({
         const metadata: Record<string, any> = {}
         if (formData.icon) metadata.icon = formData.icon
         if (formData.eggId) metadata.eggId = Number(formData.eggId)
-        if (formData.nestId) metadata.nestId = Number(formData.nestId)
+        if (formData.tagSlug) metadata.tagSlug = formData.tagSlug.trim()
         if (envVarsParsed) metadata.envVars = envVarsParsed
         onSubmit({ ...formData, metadata: Object.keys(metadata).length ? metadata : undefined })
       }}
@@ -507,12 +507,11 @@ function ValueForm({
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Pterodactyl Deploy Config</p>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-xs">Nest ID</Label>
+            <Label className="text-xs">Tag slug</Label>
             <Input
-              type="number"
-              value={formData.nestId}
-              onChange={(e) => setFormData({ ...formData, nestId: e.target.value })}
-              placeholder="e.g., 1"
+              value={formData.tagSlug}
+              onChange={(e) => setFormData({ ...formData, tagSlug: e.target.value })}
+              placeholder="e.g., minecraft"
             />
           </div>
           <div className="space-y-1.5">

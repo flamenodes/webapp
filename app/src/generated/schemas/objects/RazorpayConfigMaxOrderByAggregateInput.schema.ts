@@ -18,7 +18,12 @@ const makeSchema = () => z.object({
   updatedAt: SortOrderSchema.optional(),
   createdAt: SortOrderSchema.optional(),
   pteroNodeId: SortOrderSchema.optional(),
-  pteroNodeMode: SortOrderSchema.optional()
+  pteroNodeMode: SortOrderSchema.optional(),
+  activeGateway: SortOrderSchema.optional(),
+  cashfreeTestAppId: SortOrderSchema.optional(),
+  cashfreeTestSecret: SortOrderSchema.optional(),
+  cashfreeProdAppId: SortOrderSchema.optional(),
+  cashfreeProdSecret: SortOrderSchema.optional()
 }).strict();
 export const RazorpayConfigMaxOrderByAggregateInputObjectSchema: z.ZodType<Prisma.RazorpayConfigMaxOrderByAggregateInput> = makeSchema() as unknown as z.ZodType<Prisma.RazorpayConfigMaxOrderByAggregateInput>;
 export const RazorpayConfigMaxOrderByAggregateInputObjectZodSchema = makeSchema();

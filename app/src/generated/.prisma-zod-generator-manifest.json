@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "generatorVersion": "unknown",
-  "generatedAt": "2026-10-03T13:10:38.855Z",
-  "outputPath": "/home/aislx/Documents/dev/webapp/app/src/generated",
+  "generatedAt": "2026-11-28T15:30:24.040Z",
+  "outputPath": "/home/aislx/Projects/business/webapp/app/src/generated",
   "files": [
     "schemas/enums/TransactionIsolationLevel.schema.ts",
     "schemas/enums/UserScalarFieldEnum.schema.ts",

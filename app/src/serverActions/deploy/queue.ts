@@ -8,7 +8,8 @@ export interface PteroDeploymentJob {
   serverId: string
   name: string
   user: number
-  nest: number
+  /** Legacy: Pterodactyl 2.0 removed nests. */
+  nest?: number
   egg: number
   extraEnv?: Record<string, string>
   specs: {
@@ -39,7 +40,6 @@ async function processPteroDeploymentJob(job: PteroDeploymentJob) {
     name: job.name,
     user: job.user,
     egg: job.egg,
-    nest: job.nest,
     specs: job.specs,
   })
 

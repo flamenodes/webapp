@@ -15,5 +15,10 @@ export const RazorpayConfigUpsertResultSchema = z.object({
   updatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/, "Invalid ISO datetime"),
   createdAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/, "Invalid ISO datetime"),
   pteroNodeId: z.number().int().optional(),
-  pteroNodeMode: z.string().optional()
+  pteroNodeMode: z.string().optional(),
+  activeGateway: z.string(),
+  cashfreeTestAppId: z.string().optional(),
+  cashfreeTestSecret: z.string().optional(),
+  cashfreeProdAppId: z.string().optional(),
+  cashfreeProdSecret: z.string().optional()
 });

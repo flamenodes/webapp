@@ -18,7 +18,12 @@ const makeSchema = () => z.object({
   updatedAt: z.boolean().optional(),
   createdAt: z.boolean().optional(),
   pteroNodeId: z.boolean().optional(),
-  pteroNodeMode: z.boolean().optional()
+  pteroNodeMode: z.boolean().optional(),
+  activeGateway: z.boolean().optional(),
+  cashfreeTestAppId: z.boolean().optional(),
+  cashfreeTestSecret: z.boolean().optional(),
+  cashfreeProdAppId: z.boolean().optional(),
+  cashfreeProdSecret: z.boolean().optional()
 }).strict();
 export const RazorpayConfigSelectObjectSchema: z.ZodType<Prisma.RazorpayConfigSelect> = makeSchema() as unknown as z.ZodType<Prisma.RazorpayConfigSelect>;
 export const RazorpayConfigSelectObjectZodSchema = makeSchema();

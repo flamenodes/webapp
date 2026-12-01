@@ -84,7 +84,8 @@ export interface DeploymentJobData {
   serverId: string
   name: string
   user: number
-  nest: number
+  /** Legacy: Pterodactyl 2.0 removed nests. Not sent to the panel. */
+  nest?: number
   egg: number
   extraEnv?: Record<string, string>
   specs: {

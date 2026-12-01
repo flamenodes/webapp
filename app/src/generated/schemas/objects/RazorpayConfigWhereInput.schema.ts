@@ -24,7 +24,12 @@ const razorpayconfigwhereinputSchema = z.object({
   updatedAt: z.union([z.lazy(() => DateTimeFilterObjectSchema), z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/, "Invalid RFC3339 date-time")]).optional(),
   createdAt: z.union([z.lazy(() => DateTimeFilterObjectSchema), z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/, "Invalid RFC3339 date-time")]).optional(),
   pteroNodeId: z.union([z.lazy(() => IntNullableFilterObjectSchema), z.number().int()]).optional().nullable(),
-  pteroNodeMode: z.union([z.lazy(() => StringNullableFilterObjectSchema), z.string()]).optional().nullable()
+  pteroNodeMode: z.union([z.lazy(() => StringNullableFilterObjectSchema), z.string()]).optional().nullable(),
+  activeGateway: z.union([z.lazy(() => StringFilterObjectSchema), z.string()]).optional(),
+  cashfreeTestAppId: z.union([z.lazy(() => StringNullableFilterObjectSchema), z.string()]).optional().nullable(),
+  cashfreeTestSecret: z.union([z.lazy(() => StringNullableFilterObjectSchema), z.string()]).optional().nullable(),
+  cashfreeProdAppId: z.union([z.lazy(() => StringNullableFilterObjectSchema), z.string()]).optional().nullable(),
+  cashfreeProdSecret: z.union([z.lazy(() => StringNullableFilterObjectSchema), z.string()]).optional().nullable()
 }).strict();
 export const RazorpayConfigWhereInputObjectSchema: z.ZodType<Prisma.RazorpayConfigWhereInput> = razorpayconfigwhereinputSchema as unknown as z.ZodType<Prisma.RazorpayConfigWhereInput>;
 export const RazorpayConfigWhereInputObjectZodSchema = razorpayconfigwhereinputSchema;

@@ -41,7 +41,6 @@ function TestPage() {
         name: 'FlmNodes # Id 001',
         user: 1,
         egg: 1,
-        nest: 1,
         specs: {
           cpu: 0,
           memory: 0,

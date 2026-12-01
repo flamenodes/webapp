@@ -14,9 +14,9 @@ export const findPetroAvailableAllocation =
     try {
       console.log('🔍 Finding available allocation with mode:', data.mode, 'nodeId:', data.nodeId)
       
-      const nodesRes = await ptero.get(
-        '/application/nodes',
-      )
+      const nodesRes = await ptero.get('/application/nodes', {
+        params: { per_page: 100 },
+      })
 
       const nodes = nodesRes.data.data
       console.log(`📊 Found ${nodes.length} nodes`)
@@ -27,6 +27,7 @@ export const findPetroAvailableAllocation =
             const allocationsRes =
               await ptero.get(
                 `/application/nodes/${node.attributes.id}/allocations`,
+                { params: { per_page: 100 } },
               )
 
             const freeAllocations =

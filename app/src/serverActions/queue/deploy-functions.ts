@@ -14,7 +14,8 @@ const deployServerSchema = z.object({
   serverId: z.string(),
   name: z.string(),
   user: z.number(),
-  nest: z.number(),
+  // Legacy: Pterodactyl 2.0 removed nests.
+  nest: z.number().optional(),
   egg: z.number(),
   extraEnv: z.record(z.string()).optional(),
   specs: z.object({

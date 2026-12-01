@@ -24,7 +24,12 @@ export const RazorpayConfigFindFirstOrThrowSelectSchema: z.ZodType<Prisma.Razorp
     updatedAt: z.boolean().optional(),
     createdAt: z.boolean().optional(),
     pteroNodeId: z.boolean().optional(),
-    pteroNodeMode: z.boolean().optional()
+    pteroNodeMode: z.boolean().optional(),
+    activeGateway: z.boolean().optional(),
+    cashfreeTestAppId: z.boolean().optional(),
+    cashfreeTestSecret: z.boolean().optional(),
+    cashfreeProdAppId: z.boolean().optional(),
+    cashfreeProdSecret: z.boolean().optional()
   }).strict() as unknown as z.ZodType<Prisma.RazorpayConfigSelect>;
 
 export const RazorpayConfigFindFirstOrThrowSelectZodSchema = z.object({
@@ -43,7 +48,12 @@ export const RazorpayConfigFindFirstOrThrowSelectZodSchema = z.object({
     updatedAt: z.boolean().optional(),
     createdAt: z.boolean().optional(),
     pteroNodeId: z.boolean().optional(),
-    pteroNodeMode: z.boolean().optional()
+    pteroNodeMode: z.boolean().optional(),
+    activeGateway: z.boolean().optional(),
+    cashfreeTestAppId: z.boolean().optional(),
+    cashfreeTestSecret: z.boolean().optional(),
+    cashfreeProdAppId: z.boolean().optional(),
+    cashfreeProdSecret: z.boolean().optional()
   }).strict();
 
 export const RazorpayConfigFindFirstOrThrowSchema: z.ZodType<Prisma.RazorpayConfigFindFirstOrThrowArgs> = z.object({ select: RazorpayConfigFindFirstOrThrowSelectSchema.optional(),  orderBy: z.union([RazorpayConfigOrderByWithRelationInputObjectSchema, RazorpayConfigOrderByWithRelationInputObjectSchema.array()]).optional(), where: RazorpayConfigWhereInputObjectSchema.optional(), cursor: RazorpayConfigWhereUniqueInputObjectSchema.optional(), take: z.number().optional(), skip: z.number().optional(), distinct: z.union([RazorpayConfigScalarFieldEnumSchema, RazorpayConfigScalarFieldEnumSchema.array()]).optional() }).strict() as unknown as z.ZodType<Prisma.RazorpayConfigFindFirstOrThrowArgs>;

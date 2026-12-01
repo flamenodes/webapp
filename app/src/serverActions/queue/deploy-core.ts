@@ -86,7 +86,6 @@ async function buildPayload(data: DeploymentPayload, triedAllocations: number[])
       name: data.name,
       user: data.user,
       egg: data.egg,
-      nest: data.nest,
       specs: data.specs,
     },
     triedAllocations,
@@ -235,7 +234,7 @@ export async function performRedeploy(data: DeploymentPayload): Promise<Deployme
 
   console.log(`\n🔄 Redeploying ${data.name} (Pterodactyl ID: ${pterodactylServerId})`)
 
-  await ptero.post(`/application/servers/${pterodactylServerId}/build`, {
+  await ptero.patch(`/application/servers/${pterodactylServerId}/build`, {
     limits: {
       memory: data.specs.memory,
       swap: data.specs.swap,

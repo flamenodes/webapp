@@ -26,6 +26,8 @@ const configOptionSchema = z.object({
 })
 
 const pteroSpecsSchema = z.object({
+  // Pterodactyl 2.0 tag slug; `nest` is legacy 1.x data.
+  tag: z.string().optional(),
   nest: z.number().optional(),
   egg: z.number().optional(),
   cpu: z.number().optional(),

@@ -19,7 +19,12 @@ const makeSchema = () => z.object({
   updatedAt: SortOrderSchema.optional(),
   createdAt: SortOrderSchema.optional(),
   pteroNodeId: z.union([SortOrderSchema, z.lazy(() => SortOrderInputObjectSchema)]).optional(),
-  pteroNodeMode: z.union([SortOrderSchema, z.lazy(() => SortOrderInputObjectSchema)]).optional()
+  pteroNodeMode: z.union([SortOrderSchema, z.lazy(() => SortOrderInputObjectSchema)]).optional(),
+  activeGateway: SortOrderSchema.optional(),
+  cashfreeTestAppId: z.union([SortOrderSchema, z.lazy(() => SortOrderInputObjectSchema)]).optional(),
+  cashfreeTestSecret: z.union([SortOrderSchema, z.lazy(() => SortOrderInputObjectSchema)]).optional(),
+  cashfreeProdAppId: z.union([SortOrderSchema, z.lazy(() => SortOrderInputObjectSchema)]).optional(),
+  cashfreeProdSecret: z.union([SortOrderSchema, z.lazy(() => SortOrderInputObjectSchema)]).optional()
 }).strict();
 export const RazorpayConfigOrderByWithRelationInputObjectSchema: z.ZodType<Prisma.RazorpayConfigOrderByWithRelationInput> = makeSchema() as unknown as z.ZodType<Prisma.RazorpayConfigOrderByWithRelationInput>;
 export const RazorpayConfigOrderByWithRelationInputObjectZodSchema = makeSchema();

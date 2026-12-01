@@ -16,6 +16,11 @@ export const RazorpayConfigGroupByResultSchema = z.array(z.object({
   createdAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/, "Invalid ISO datetime"),
   pteroNodeId: z.number().int(),
   pteroNodeMode: z.string(),
+  activeGateway: z.string(),
+  cashfreeTestAppId: z.string(),
+  cashfreeTestSecret: z.string(),
+  cashfreeProdAppId: z.string(),
+  cashfreeProdSecret: z.string(),
   _count: z.object({
     id: z.number(),
     mode: z.number(),
@@ -32,7 +37,12 @@ export const RazorpayConfigGroupByResultSchema = z.array(z.object({
     updatedAt: z.number(),
     createdAt: z.number(),
     pteroNodeId: z.number(),
-    pteroNodeMode: z.number()
+    pteroNodeMode: z.number(),
+    activeGateway: z.number(),
+    cashfreeTestAppId: z.number(),
+    cashfreeTestSecret: z.number(),
+    cashfreeProdAppId: z.number(),
+    cashfreeProdSecret: z.number()
   }).optional(),
   _sum: z.object({
     pteroNodeId: z.number().nullable()
@@ -56,7 +66,12 @@ export const RazorpayConfigGroupByResultSchema = z.array(z.object({
     updatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/, "Invalid ISO datetime").nullable(),
     createdAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/, "Invalid ISO datetime").nullable(),
     pteroNodeId: z.number().int().nullable(),
-    pteroNodeMode: z.string().nullable()
+    pteroNodeMode: z.string().nullable(),
+    activeGateway: z.string().nullable(),
+    cashfreeTestAppId: z.string().nullable(),
+    cashfreeTestSecret: z.string().nullable(),
+    cashfreeProdAppId: z.string().nullable(),
+    cashfreeProdSecret: z.string().nullable()
   }).nullable().optional(),
   _max: z.object({
     id: z.string().nullable(),
@@ -74,6 +89,11 @@ export const RazorpayConfigGroupByResultSchema = z.array(z.object({
     updatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/, "Invalid ISO datetime").nullable(),
     createdAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/, "Invalid ISO datetime").nullable(),
     pteroNodeId: z.number().int().nullable(),
-    pteroNodeMode: z.string().nullable()
+    pteroNodeMode: z.string().nullable(),
+    activeGateway: z.string().nullable(),
+    cashfreeTestAppId: z.string().nullable(),
+    cashfreeTestSecret: z.string().nullable(),
+    cashfreeProdAppId: z.string().nullable(),
+    cashfreeProdSecret: z.string().nullable()
   }).nullable().optional()
 }));

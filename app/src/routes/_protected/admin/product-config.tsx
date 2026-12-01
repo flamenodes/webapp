@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery, useMutation, useQueryClient, useQuery } from '@tanstack/react-query'
 import { getProducts, updateProductConfig } from '@/serverActions/admin/product-config.api'
-import { getPteroNests, getPteroEggs } from '@/serverActions/pterodactyl/nests'
+import { getPteroTags, getPteroEggs } from '@/serverActions/pterodactyl/tags'
 import { getImageKitAuth } from '@/serverActions/imagekit/get-imagekit-auth'
 import { upload } from '@imagekit/react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Settings, Plus, Trash2, Save, Server, Box, Cpu, ImageIcon, Loader2 } from 'lucide-react'
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { toast } from 'sonner'
 
 export const Route = createFileRoute('/_protected/admin/product-config')({
@@ -29,6 +29,9 @@ type ConfigOption = {
 }
 
 type PteroSpecs = {
+  /** Pterodactyl 2.0 tag slug used to group eggs. */
+  tag?: string
+  /** Legacy 1.x nest id, resolved to a tag via `legacy_nest_id`. */
   nest?: number
   egg?: number
   cpu?: number
@@ -165,19 +168,28 @@ function ProductConfigPage() {
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null)
   const [configOptions, setConfigOptions] = useState<ConfigOption[]>([])
   const [pteroSpecs, setPteroSpecs] = useState<PteroSpecs>({})
-  const [selectedNest, setSelectedNest] = useState<number | null>(null)
+  const [selectedTag, setSelectedTag] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState('options')
 
-  const { data: nests = [] } = useQuery({
-    queryKey: ['ptero-nests'],
-    queryFn: () => getPteroNests(),
+  const { data: tags = [] } = useQuery({
+    queryKey: ['ptero-tags'],
+    queryFn: () => getPteroTags(),
   })
 
   const { data: eggs = [] } = useQuery({
-    queryKey: ['ptero-eggs', selectedNest],
-    queryFn: () => getPteroEggs({ data: { nestId: selectedNest! } }),
-    enabled: !!selectedNest,
+    queryKey: ['ptero-eggs', selectedTag],
+    queryFn: () => getPteroEggs({ data: { tagSlug: selectedTag! } }),
+    enabled: !!selectedTag,
   })
+
+  // Legacy products stored a 1.x nest id. Once the tag list loads, resolve it
+  // to the matching 2.0 tag so the egg picker works without re-saving.
+  useEffect(() => {
+    if (!pteroSpecs.tag && pteroSpecs.nest && tags.length > 0) {
+      const legacyTag = tags.find((tag) => tag.legacyNestId === pteroSpecs.nest)
+      if (legacyTag) setSelectedTag(legacyTag.slug)
+    }
+  }, [tags, pteroSpecs.tag, pteroSpecs.nest])
 
   const updateConfigMutation = useMutation({
     mutationFn: (data: { productId: string; config: ProductConfig }) =>
@@ -197,12 +209,19 @@ function ProductConfigPage() {
       setConfigOptions(specs.options || [])
       const ptero = specs.ptero || {}
       setPteroSpecs(ptero)
-      if (ptero.nest) {
-        setSelectedNest(ptero.nest)
+      if (ptero.tag) {
+        setSelectedTag(ptero.tag)
+      } else if (ptero.nest) {
+        // Legacy product specs store a 1.x nest id; map it to its tag.
+        const legacyTag = tags.find((tag) => tag.legacyNestId === ptero.nest)
+        setSelectedTag(legacyTag?.slug ?? null)
+      } else {
+        setSelectedTag(null)
       }
     } else {
       setConfigOptions([])
       setPteroSpecs({})
+      setSelectedTag(null)
     }
   }
 
@@ -222,12 +241,19 @@ function ProductConfigPage() {
   }
 
   const updatePtero = (field: keyof PteroSpecs, value: string) => {
+    if (field === 'tag') {
+      setSelectedTag(value || null)
+      setPteroSpecs((prev) => {
+        // Drop the legacy nest id once a 2.0 tag is chosen.
+        const next: PteroSpecs = { ...prev, tag: value || undefined, egg: undefined }
+        delete next.nest
+        return next
+      })
+      return
+    }
+
     const num = value === '' ? undefined : Number(value)
     setPteroSpecs((prev) => ({ ...prev, [field]: num }))
-    if (field === 'nest' && num) {
-      setSelectedNest(num)
-      setPteroSpecs((prev) => ({ ...prev, nest: num, egg: undefined }))
-    }
   }
 
   const save = () => {
@@ -471,12 +497,12 @@ function ProductConfigPage() {
                   {/* Pterodactyl settings tab */}
                   {isPteroProduct && (
                     <TabsContent value="ptero" className="mt-4 space-y-4">
-                      {/* Nest & Egg */}
+                      {/* Tag & Egg (Pterodactyl 2.0 replaced nests with tags) */}
                       <Card>
                         <CardHeader>
                           <CardTitle className="text-base flex items-center gap-2">
                             <Box className="w-4 h-4" />
-                            Nest & Egg (Default)
+                            Tag & Egg (Default)
                           </CardTitle>
                           <CardDescription>
                             Default egg used when no user option is selected. If user options have egg IDs as values, those override this.
@@ -485,18 +511,18 @@ function ProductConfigPage() {
                         <CardContent className="space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                              <Label>Nest</Label>
+                              <Label>Tag</Label>
                               <Select
-                                value={pteroSpecs.nest?.toString() || ''}
-                                onValueChange={(v) => updatePtero('nest', v)}
+                                value={pteroSpecs.tag || ''}
+                                onValueChange={(v) => updatePtero('tag', v)}
                               >
                                 <SelectTrigger>
-                                  <SelectValue placeholder="Select nest..." />
+                                  <SelectValue placeholder="Select tag..." />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  {nests.map((n: any) => (
-                                    <SelectItem key={n.id} value={n.id.toString()}>
-                                      {n.name}
+                                  {tags.map((tag) => (
+                                    <SelectItem key={tag.id} value={tag.slug}>
+                                      {tag.name}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
@@ -507,10 +533,10 @@ function ProductConfigPage() {
                               <Select
                                 value={pteroSpecs.egg?.toString() || ''}
                                 onValueChange={(v) => updatePtero('egg', v)}
-                                disabled={!selectedNest || eggs.length === 0}
+                                disabled={!selectedTag || eggs.length === 0}
                               >
                                 <SelectTrigger>
-                                  <SelectValue placeholder={selectedNest ? 'Select egg...' : 'Select nest first'} />
+                                  <SelectValue placeholder={selectedTag ? 'Select egg...' : 'Select tag first'} />
                                 </SelectTrigger>
                                 <SelectContent>
                                   {eggs.map((e: any) => (
@@ -526,9 +552,9 @@ function ProductConfigPage() {
                             </div>
                           </div>
 
-                          {eggs.length > 0 && pteroSpecs.nest && (
+                          {eggs.length > 0 && pteroSpecs.tag && (
                             <div className="rounded-lg border bg-muted/30 p-3">
-                              <p className="text-xs font-medium text-muted-foreground mb-2">Available eggs in this nest</p>
+                              <p className="text-xs font-medium text-muted-foreground mb-2">Available eggs with this tag</p>
                               <div className="space-y-1">
                                 {eggs.map((e: any) => (
                                   <div key={e.id} className="flex items-center justify-between text-sm">

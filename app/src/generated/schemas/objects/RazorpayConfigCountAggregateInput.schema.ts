@@ -19,6 +19,11 @@ const makeSchema = () => z.object({
   createdAt: z.literal(true).optional(),
   pteroNodeId: z.literal(true).optional(),
   pteroNodeMode: z.literal(true).optional(),
+  activeGateway: z.literal(true).optional(),
+  cashfreeTestAppId: z.literal(true).optional(),
+  cashfreeTestSecret: z.literal(true).optional(),
+  cashfreeProdAppId: z.literal(true).optional(),
+  cashfreeProdSecret: z.literal(true).optional(),
   _all: z.literal(true).optional()
 }).strict();
 export const RazorpayConfigCountAggregateInputObjectSchema: z.ZodType<Prisma.RazorpayConfigCountAggregateInputType> = makeSchema() as unknown as z.ZodType<Prisma.RazorpayConfigCountAggregateInputType>;
