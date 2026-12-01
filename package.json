@@ -15,7 +15,7 @@
   "scripts": {
     "dev": "dotenv -e .env -- bun --filter '*' dev",
     "build": "dotenv -e .env -- bun --filter '*' build",
-    "start": "dotenv -e .env -- bun --filter '*' start"
+    "start": "bun --filter '*' start"
   },
   "devDependencies": {
     "dotenv-cli": "^11.0.0"

@@ -8,8 +8,8 @@ COPY package.json bun.lock ./
 COPY app/package.json app/package.json
 COPY server/package.json server/package.json
 
-# Install dependencies with timeout/network retries and specific flags for container environments
-RUN bun install --frozen-lockfile --no-save
+# Install all dependencies (including dev dependencies needed for build)
+RUN bun install --frozen-lockfile
 
 # Copy source code
 COPY . .
@@ -18,10 +18,16 @@ COPY . .
 RUN bun run build
 
 # Clean up dev dependencies to optimize final image size
-# Since we use one alpine image, we prune node_modules by reinstalling production only dependencies
 RUN rm -rf node_modules app/.output/server/node_modules \
-    && bun install --production --frozen-lockfile --no-save
+    && bun install --production --frozen-lockfile
+
+# Create non-root user for security
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nextjs -u 1001
 
 EXPOSE 3000 4000
 
-CMD ["bun", "run", "start"]
+# Production: use bun start directly (no dotenv-cli needed)
+# Pass required environment variables at runtime:
+#   docker run -e DATABASE_URL="..." -e REDIS_URL="..." -p 3000:3000 -p 4000:4000 <image>
+CMD ["bun", "start"]
