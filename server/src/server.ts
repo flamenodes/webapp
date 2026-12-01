@@ -11,7 +11,7 @@ app.use(express.json())
 const server = createServer(app)
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_URL ?? 'http://localhost:3000',
+    origin: process.env.CLIENT_URL ?? 'http://0.0.0.0:3000',
     credentials: true,
   },
 })
@@ -80,5 +80,5 @@ io.on('connection', (socket) => {
 })
 
 server.listen(PORT, () => {
-  console.log(`[server] running at http://localhost:${PORT}`)
+  console.log(`[server] running at http://0.0.0.0:${PORT}`)
 })

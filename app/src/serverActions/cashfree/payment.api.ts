@@ -43,7 +43,7 @@ export const createCashfreeSession = createServerFn({ method: 'POST' })
       return { gateway: 'razorpay' as const, keyId, razorpayOrderId: created.id, amount: created.amount, currency: created.currency }
     }
 
-    const url = (process.env.VITE_CLIENT_URL || process.env.CLIENT_URL || 'http://localhost:3000').replace(/\/$/, '')
+    const url = (process.env.VITE_CLIENT_URL || process.env.CLIENT_URL || 'http://0.0.0.0:3000').replace(/\/$/, '')
     const priorData = typeof order.deliveryData === 'object' && order.deliveryData !== null ? order.deliveryData as Record<string, unknown> : {}
     const credentials = await getCashfreeCredentials()
     const priorOrderId = typeof priorData.cashfreeOrderId === 'string' ? priorData.cashfreeOrderId : order.id

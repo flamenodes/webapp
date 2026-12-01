@@ -230,7 +230,7 @@ export const createManualOrder = createServerFn({ method: 'POST' })
       return wrapSuccess('Order created and server linked', { order, server })
     }
 
-    const paymentLink = `${process.env.VITE_CLIENT_URL || process.env.CLIENT_URL || 'http://localhost:3000'}/billing/payment?orderId=${order.id}`
+    const paymentLink = `${process.env.VITE_CLIENT_URL || process.env.CLIENT_URL || 'http://0.0.0.0:3000'}/billing/payment?orderId=${order.id}`
     return wrapSuccess('Order created. Cashfree payment link generated.', { orderId: order.id, paymentLink })
   })
 
@@ -260,7 +260,7 @@ export const generatePaymentLink = createServerFn({ method: 'POST' })
       return wrapError('Payment link can only be generated for pending orders')
     }
 
-    const paymentLink = `${process.env.VITE_CLIENT_URL || process.env.CLIENT_URL || 'http://localhost:3000'}/billing/payment?orderId=${order.id}`
+    const paymentLink = `${process.env.VITE_CLIENT_URL || process.env.CLIENT_URL || 'http://0.0.0.0:3000'}/billing/payment?orderId=${order.id}`
     return wrapSuccess('Cashfree payment link generated successfully', { orderId: order.id, paymentLink })
   })
 
