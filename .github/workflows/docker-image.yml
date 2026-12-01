@@ -25,5 +25,5 @@ jobs:
           file: ./Dockerfile
           push: true
           tags: |
-            aislxflames/flamenodes:latest 
+            aislxflames/flamenodes-cloud:latest 
           platforms: linux/amd64     
